@@ -137,6 +137,10 @@ func Build(s Spec) (Bundle, error) {
 		return Bundle{}, errors.New("appbundle: an application with no identifier")
 	case s.Executable == "":
 		return Bundle{}, errors.New("appbundle: an application with nothing to run")
+	case !plainName(s.Name):
+		return Bundle{}, fmt.Errorf("appbundle: %q is not a file name", s.Name)
+	case !plainName(s.exeName()):
+		return Bundle{}, fmt.Errorf("appbundle: %q is not a file name", s.exeName())
 	}
 	exe, err := os.ReadFile(s.Executable)
 	if err != nil {
@@ -174,6 +178,13 @@ func Build(s Spec) (Bundle, error) {
 		}
 	}
 	return Bundle{Path: app, Name: s.Name}, nil
+}
+
+// plainName reports whether n names one file: no separator, not "." or "..".
+// A name that fails it would put the bundle, or the program, outside the
+// directory it was asked for.
+func plainName(n string) bool {
+	return n != "." && n != ".." && filepath.Base(n) == n
 }
 
 // exeName is the file under Contents/MacOS.
