@@ -79,6 +79,12 @@ type Spec struct {
 	Dir string
 	// Name is the application's name, and the .app directory's.
 	Name string
+	// ExecutableName is the file name of the program inside Contents/MacOS, and
+	// the CFBundleExecutable that names it. Empty means Name, which is what a
+	// bundle has always done. It exists for a program whose Finder name is
+	// capitalised but whose command line is not: "Notchd.app" running
+	// "notchd".
+	ExecutableName string
 	// Identifier is the bundle identifier, in reverse-DNS form.
 	Identifier string
 	// Version is what the application reports as its version.
@@ -145,7 +151,7 @@ func Build(s Spec) (Bundle, error) {
 	if err := mkdirAll(macos, 0o755); err != nil {
 		return Bundle{}, fmt.Errorf("appbundle: create %s: %w", macos, err)
 	}
-	if err := writeFile(filepath.Join(macos, s.Name), exe, 0o755); err != nil {
+	if err := writeFile(filepath.Join(macos, s.exeName()), exe, 0o755); err != nil {
 		return Bundle{}, fmt.Errorf("appbundle: write the executable: %w", err)
 	}
 	if err := writeFile(filepath.Join(app, "Contents", "Info.plist"), []byte(s.plist()), 0o644); err != nil {
@@ -170,6 +176,14 @@ func Build(s Spec) (Bundle, error) {
 	return Bundle{Path: app, Name: s.Name}, nil
 }
 
+// exeName is the file under Contents/MacOS.
+func (s Spec) exeName() string {
+	if s.ExecutableName == "" {
+		return s.Name
+	}
+	return s.ExecutableName
+}
+
 // plist is what the application claims to be.
 func (s Spec) plist() string {
 	version := s.Version
@@ -190,7 +204,7 @@ func (s Spec) plist() string {
 	}
 	pair("CFBundleName", s.Name)
 	pair("CFBundleDisplayName", s.Name)
-	pair("CFBundleExecutable", s.Name)
+	pair("CFBundleExecutable", s.exeName())
 	pair("CFBundleIdentifier", s.Identifier)
 	pair("CFBundlePackageType", "APPL")
 	pair("CFBundleInfoDictionaryVersion", "6.0")
