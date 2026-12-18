@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -29,6 +29,12 @@ jobs:
       - run: gofmt -l . | tee /tmp/fmt && test ! -s /tmp/fmt
         if: matrix.os == 'ubuntu-latest'
       - run: go test ./...
+
+  # The macOS lane runs in a throw-away Tart VM on a self-hosted runner. Only
+  # this reusable workflow, pinned by commit, is admitted by the runner group.
+  darwin:
+    name: darwin (tart)
+    uses: go-macos/tartrunner/.github/workflows/darwin.yml@24735fdca76a23bec6044caf018449cbd2cb40d7
 
   race:
     name: race detector
