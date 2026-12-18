@@ -34,7 +34,7 @@ jobs:
   # this reusable workflow, pinned by commit, is admitted by the runner group.
   darwin:
     name: darwin (tart)
-    uses: go-macos/tartrunner/.github/workflows/darwin.yml@24735fdca76a23bec6044caf018449cbd2cb40d7
+    uses: go-macos/tartrunner/.github/workflows/darwin.yml@v0.2.0
 
   race:
     name: race detector
