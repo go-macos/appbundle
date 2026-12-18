@@ -22,6 +22,7 @@ if b, ok := appbundle.Running(); ok {
 _, err := appbundle.Build(appbundle.Spec{
     Dir: "dist", Name: "godl", Identifier: "io.github.go-downloader.godl",
     Version: "0.1.0", Executable: "build/godl",
+    ExecutableName: "godl",   // Contents/MacOS/<this>; empty means Name
     Accessory: true,          // LSUIElement: a menu-bar item, no dock tile
     MinimumSystem: "11.0",
     Icon: icns,               // Contents/Resources/godl.icns + CFBundleIconFile
